@@ -1,15 +1,29 @@
 package oracleslens.db
 
-final case class Column(name: String, affinity: String)
+// our weird implementation of an enum, bc scala 2 doesn't have enums
+sealed trait ColType
+object ColType {
+  case object TEXT extends ColType
+  case object INTEGER extends ColType
+}
+
+final case class Column(name: String, affinity: ColType)
 final case class TableSchema(name: String, columns: Vector[Column])
 
 /** Source names are deliberate: SQL can use the names from the CSV headers directly.
   * No uniqueness, foreign-key, or value constraints until the data contract is established.
   */
 object Schema {
+  /**
+   *
+   * @param name name of table (should match exactly with tables that we are reading in)
+   * @param names col names
+   * @param text set of columns that are of type TEXT (ratchet for now)
+   * @return
+   */
   private def table(name: String, names: String, text: Set[String] = Set.empty): TableSchema =
     TableSchema(name, names.split(",").toVector.map { name =>
-      Column(name, if (text(name)) "TEXT" else "INTEGER")
+      Column(name, if (text(name)) ColType.TEXT else ColType.INTEGER)
     })
 
   val tables: Vector[TableSchema] = Vector(
