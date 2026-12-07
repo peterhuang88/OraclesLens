@@ -12,18 +12,27 @@ sealed abstract class UnresolvedQueryCompilationException(
 ) extends QueryCompilationException(message, cause)
 
 object UnresolvedQueryCompilationException {
-  final case class MissingSortField(field: String)
+  final case class MissingSortFieldException(field: String)
     extends QueryCompilationException(s"Missing field in ORDER BY clause: $field")
 
-  final case class IncorrectSelectClause(message: String)
+  final case class IncorrectSelectClauseException(message: String)
     extends QueryCompilationException(message)
 
-  final case class MissingWhereField(field: String)
+  final case class MissingWhereFieldException(field: String)
     extends QueryCompilationException(s"Missing field in WHERE clause: $field")
 
-  final case class NoTableClause()
+  final case class NoTableClauseException()
     extends QueryCompilationException("No table specified for query")
+}
 
-  final case class UnknownTable(tableName: String)
+sealed abstract class ResolvedQueryCompilationException(
+  message: String,
+  cause: Throwable = null
+) extends QueryCompilationException(message, cause)
+
+object ResolvedQueryCompilationException {
+//  final case class InvalidSort
+  final case class UnknownTableException(tableName: String)
     extends QueryCompilationException(s"Unknown table: $tableName")
 }
+

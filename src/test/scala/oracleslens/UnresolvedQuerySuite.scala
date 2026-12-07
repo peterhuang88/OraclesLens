@@ -3,7 +3,7 @@ package oracleslens
 import munit.FunSuite
 import oracleslens.db.{UnresolvedColumnFilter, UnresolvedQuery, UnresolvedSortClause}
 import oracleslens.db.UnresolvedQueryCompilationException.{
-  IncorrectSelectClause, MissingSortField, MissingWhereField, NoTableClause
+  IncorrectSelectClauseException, MissingSortFieldException, MissingWhereFieldException, NoTableClauseException
 }
 
 class UnresolvedQuerySuite extends FunSuite {
@@ -70,21 +70,21 @@ class UnresolvedQuerySuite extends FunSuite {
   test("missing select throws IncorrectSelectClause") {
     val json = minimal
     json.obj.remove("select")
-    val error = intercept[IncorrectSelectClause](UnresolvedQuery(json))
+    val error = intercept[IncorrectSelectClauseException](UnresolvedQuery(json))
     assertEquals(error.getMessage, "Query must contain a SELECT clause")
   }
 
   test("empty select throws IncorrectSelectClause") {
     val json = minimal
     json("select") = ujson.Arr()
-    val error = intercept[IncorrectSelectClause](UnresolvedQuery(json))
+    val error = intercept[IncorrectSelectClauseException](UnresolvedQuery(json))
     assertEquals(error.getMessage, "No columns found in SELECT clause")
   }
 
   test("missing from throws NoTableClause") {
     val json = minimal
     json.obj.remove("from")
-    intercept[NoTableClause](UnresolvedQuery(json))
+    intercept[NoTableClauseException](UnresolvedQuery(json))
   }
 
   test("each required filter field is checked, including later filters") {
@@ -94,7 +94,7 @@ class UnresolvedQuerySuite extends FunSuite {
       val incomplete = ujson.Obj("column" -> "ChampionId", "operator" -> "eq", "value" -> "42")
       incomplete.obj.remove(field)
       json("where") = ujson.Obj("and" -> ujson.Arr(valid, incomplete))
-      val error = intercept[MissingWhereField](UnresolvedQuery(json))
+      val error = intercept[MissingWhereFieldException](UnresolvedQuery(json))
       assertEquals(error.field, field)
       assertEquals(error.getMessage, s"Missing field in WHERE clause: $field")
     }
@@ -107,7 +107,7 @@ class UnresolvedQuerySuite extends FunSuite {
       val incomplete = ujson.Obj("column" -> "ChampionId", "direction" -> "desc")
       incomplete.obj.remove(field)
       json("orderBy") = ujson.Arr(valid, incomplete)
-      val error = intercept[MissingSortField](UnresolvedQuery(json))
+      val error = intercept[MissingSortFieldException](UnresolvedQuery(json))
       assertEquals(error.field, field)
       assertEquals(error.getMessage, s"Missing field in ORDER BY clause: $field")
     }

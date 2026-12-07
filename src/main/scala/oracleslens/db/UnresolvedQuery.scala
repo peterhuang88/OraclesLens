@@ -1,20 +1,6 @@
 package oracleslens.db
 
-import oracleslens.db.UnresolvedQueryCompilationException.{IncorrectSelectClause, NoTableClause}
-
-// TODO: move to resolved query
-//sealed trait FilterValue
-//object FilterValue {
-//  final case class Integer(value: Int) extends FilterValue
-//  final case class Text(value: String) extends FilterValue
-//
-//  def fromRaw(raw: Any): FilterValue =
-//    raw match {
-//      case n: Int => FilterValue.Integer(n)
-//      case s: String => FilterValue.Text(s)
-//      case _ => throw new IllegalArgumentException("Filter value must be an integer or string")
-//    }
-//}
+import oracleslens.db.UnresolvedQueryCompilationException.{IncorrectSelectClauseException, NoTableClauseException}
 
 /**
  * Sample JSON
@@ -68,11 +54,11 @@ class UnresolvedQuery(
 
 object UnresolvedQuery {
   def apply(json: ujson.Value): UnresolvedQuery = {
-    val selectClause = json.obj.getOrElse("select", throw IncorrectSelectClause("Query must contain a SELECT clause"))
+    val selectClause = json.obj.getOrElse("select", throw IncorrectSelectClauseException("Query must contain a SELECT clause"))
       .arr.map(_.str).toVector
-    if (selectClause.isEmpty) throw IncorrectSelectClause("No columns found in SELECT clause")
+    if (selectClause.isEmpty) throw IncorrectSelectClauseException("No columns found in SELECT clause")
 
-    val table: String = json.obj.getOrElse("from", throw NoTableClause()).str
+    val table: String = json.obj.getOrElse("from", throw NoTableClauseException()).str
 
     // TODO: for now, we only support AND ops in our filter
     val whereClause = json.obj.get("where").map { filterPart =>
@@ -92,13 +78,13 @@ object UnresolvedQuery {
 
   private def parseWhereClause(colFilter: ujson.Value): UnresolvedColumnFilter = {
     val column = colFilter.obj.get("column").getOrElse {
-      throw UnresolvedQueryCompilationException.MissingWhereField("column")
+      throw UnresolvedQueryCompilationException.MissingWhereFieldException("column")
     }.str
     val op = colFilter.obj.get("operator").getOrElse {
-      throw UnresolvedQueryCompilationException.MissingWhereField("operator")
+      throw UnresolvedQueryCompilationException.MissingWhereFieldException("operator")
     }.str
     val value = colFilter.obj.get("value").getOrElse {
-      throw UnresolvedQueryCompilationException.MissingWhereField("value")
+      throw UnresolvedQueryCompilationException.MissingWhereFieldException("value")
     }.str
 
     UnresolvedColumnFilter(column, op, value)
@@ -106,10 +92,10 @@ object UnresolvedQuery {
 
   private def parseSortClause(orderPart: ujson.Value): UnresolvedSortClause = {
     val column = orderPart.obj.get("column").getOrElse {
-      throw UnresolvedQueryCompilationException.MissingSortField("column")
+      throw UnresolvedQueryCompilationException.MissingSortFieldException("column")
     }.str
     val direction = orderPart.obj.get("direction").getOrElse {
-      throw UnresolvedQueryCompilationException.MissingSortField("direction")
+      throw UnresolvedQueryCompilationException.MissingSortFieldException("direction")
     }.str
 
     UnresolvedSortClause(column, direction)

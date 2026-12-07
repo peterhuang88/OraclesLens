@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "from": "MatchStatsTbl",
+  "select": [
+    "SummonerMatchFk",
+    "Win",
+    "TotalGold"
+  ],
+  "where": {
+    "and": [
+      {
+        "column": "Lane",
+        "operator": "eq",
+        "value": "MIDDLE"
+      },
+      {
+        "column": "TotalGold",
+        "operator": "gte",
+        "value": 10000
+      }
+    ]
+  },
+  "orderBy": [
+    {
+      "column": "TotalGold",
+      "direction": "desc"
+    }
+  ],
+  "limit": 20
+}

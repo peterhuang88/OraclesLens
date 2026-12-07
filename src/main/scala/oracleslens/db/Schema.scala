@@ -17,12 +17,12 @@ object Schema {
   /**
    *
    * @param name name of table (should match exactly with tables that we are reading in)
-   * @param names col names
+   * @param columnNames column names
    * @param text set of columns that are of type TEXT (ratchet for now)
    * @return
    */
-  private def table(name: String, names: String, text: Set[String] = Set.empty): TableSchema =
-    TableSchema(name, names.split(",").toVector.map { name =>
+  private def table(name: String, columnNames: String, text: Set[String] = Set.empty): TableSchema =
+    TableSchema(name, columnNames.split(",").toVector.map { name =>
       Column(name, if (text(name)) ColType.TEXT else ColType.INTEGER)
     })
 
